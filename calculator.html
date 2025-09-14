@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Basic Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding-top: 15px;
+      background:#f4f4f4;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .calculator {
+      width: 360px;
+      background: #fff;
+      padding: 22px;
+      border-radius: 14px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .display {
+      height: 84px;
+      border: 1px solid #e6e6e6;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      padding: 12px 18px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 1.8rem;
+      color: #333;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-gap: 12px;
+    }
+
+    button {
+      height: 64px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      background: #e8e8e8;
+      transition: transform .06s ease;
+    }
+    button:active { transform: translateY(1px); }
+
+    .operator { background: #f9a825; color: white; }
+    .equal { background: #2e7d32; color: white; grid-column: span 2; }
+    .clear { background: #e53935; color: white; }
+    .zero { grid-column: span 2; }
+
+    @media (max-width: 420px) {
+      .calculator { width: 92vw; }
+      .display { font-size: 1.4rem; height: 72px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <div id="display" class="display">0</div>
+
+,    <div class="buttons">
+      <button class="clear">C</button>
+      <button>%</button>
+      <button>.</button>
+      <button class="operator">*</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="operator">-</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="operator">+</button>
+
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button class="operator">/</button>
+
+      <button class="zero">0</button>
+      <button class="equal">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const buttons = document.querySelectorAll(".buttons button");
+
+    const read = () => display.textContent;
+    const write = v => display.textContent = String(v);
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const txt = btn.textContent;
+
+        if (txt === "C") {
+          write("0");
+          return;
+        }
+
+        if (txt === "=") {
+          try {
+            let expr = read().replace(/%/g, "/100"); // handle % as ÷100
+            let result = eval(expr);
+            if (Number.isFinite(result) && Math.floor(result) === result) result = result.toString();
+            write(result);
+          } catch (e) {
+            write("Error");
+          }
+          return;
+        }
+
+        if (read() === "0" || read() === "Error") {
+          if (/[0-9.]/.test(txt)) {
+            write(txt);
+          } else {
+            write("0" + txt);
+          }
+        } else {
+          write(read() + txt);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
